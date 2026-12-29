@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Fedora Qt package checks
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed 40-character commit on the selected ref
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  packages:
+    if: github.sha == inputs.revision
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    container:
+      image: registry.fedoraproject.org/fedora:45@sha256:fbd187fe2847cc3e73d11ef1eb942a658efba9d3a934197c6b92c58ea96fd0f4
+      options: --shm-size=512m
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Prepare Fedora 45 and record toolchain
+        run: |
+          set -euo pipefail
+          dnf install -y --setopt=install_weak_deps=False \
+            git-core gzip tar coreutils findutils diffutils cpio shadow-utils util-linux \
+            make cmake gcc-c++ ninja-build rpm-build redhat-rpm-config python3 \
+            appstream desktop-file-utils qt6-qtbase-devel qt6-qtwebengine-devel
+          cat /etc/fedora-release
+          rpm -q qt6-qtbase qt6-qtwebengine rpm-build
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Rebuild the COPR SRPM and check both Qt configurations
+        env:
+          REVIEWED_SHA: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          [[ "$REVIEWED_SHA" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse HEAD)" = "$REVIEWED_SHA"
+          useradd -m qt-check
+          chown -R qt-check:qt-check "$GITHUB_WORKSPACE"
+          runuser -u qt-check -- env -i PATH=/usr/bin:/bin HOME=/home/qt-check \
+            /usr/bin/bash packaging/check-fedora.sh

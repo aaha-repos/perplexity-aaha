@@ -1,5 +1,9 @@
 # Perplexity for Linux — AAHA
 
+> **Fedora 45 KDE preview** · [Qt desktop, RPM, COPR and Flatpak](packaging/README.md) · [Computer and Search guide](qt/README.md)
+>
+> The Qt packages are under review. The AppImage information below applies to the existing Electron release.
+
 Last Updated: 2026-07-23
 
 Unofficial Perplexity Electron desktop app for Fedora KDE, with a stable Wayland taskbar icon.
