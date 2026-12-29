@@ -1,0 +1,12 @@
+[Desktop Entry]
+# SPDX-License-Identifier: Apache-2.0
+Type=Application
+Name=AAHA Search Preview
+GenericName=Cloud research and web search
+Comment=Independent Qt preview for Perplexity Computer, search and research
+Exec=perplexity-aaha-qt-preview
+Icon=io.github.aaha_repos.PerplexityPreview
+StartupWMClass=io.github.aaha_repos.PerplexityPreview
+Terminal=false
+Categories=Network;Qt;
+Keywords=Perplexity;Computer;Engineering;Cloud;chat;search;research;
