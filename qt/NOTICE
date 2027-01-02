@@ -1,0 +1,29 @@
+AAHA Search Preview 0.4.1
+Independent preview client for Perplexity Computer and Search.
+Perplexity is a provider trademark. There is no affiliation or endorsement.
+The provider's own service terms and privacy notice apply to web and CLI use.
+
+Code, desktop entry and packaging are under Apache-2.0. See LICENSE.
+The non-brand illustration "Bloom" was drawn from original SVG paths
+with Codex assistance for Adam And His Agents (AAHA), 2026. Attribute AAHA,
+link https://creativecommons.org/licenses/by/4.0/ and note changes. See
+CC-BY-4.0.txt. No trademark rights or official identity are granted.
+The same license and attribution apply to the new preview README.
+No provider artwork, web client, agent, CLI or legacy Electron code ships.
+On the RPM build, optional Engineering sign-in retrieves a pinned Linux CLI
+directly from Perplexity at runtime and runs it in an isolated Fedora container.
+It requires separate account authorization and rootless Podman. The package
+does not license the vendor software or redistribute a Fedora image.
+Fedora supplies Python, curl and Podman separately. The Search-only Flatpak
+omits these helpers and uses the KDE runtime for Qt.
+
+This application dynamically uses Qt 6 (including Widgets and WebEngine)
+from Fedora or the KDE runtime. The Qt portions are available under LGPLv3, copyright The Qt
+Company Ltd and other contributors. See LGPL-3.0-only.txt and GPL-3.0-only.txt.
+You may replace Qt with modified interface-compatible versions and reverse
+engineer the application to debug these modifications. For the corresponding
+Fedora library source package names run
+rpm -q --queryformat '%{SOURCERPM}\n' qt6-qtbase qt6-qtwebengine qt6-qtsvg
+Chromium and other components have separate notices. See Fedora's installed
+/usr/share/licenses/qt6-qtwebengine/ and
+https://doc.qt.io/qt-6/qtwebengine-licensing.html.

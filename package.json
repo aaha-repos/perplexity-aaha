@@ -15,7 +15,7 @@
     "dist": "electron-builder --linux --publish never"
   },
   "devDependencies": {
-    "electron": "44.4.5",
+    "electron": "44.13.4",
     "electron-builder": "26.15.3"
   },
   "build": {
@@ -50,5 +50,8 @@
         }
       }
     }
+  },
+  "overrides": {
+    "tar": "8.2.4"
   }
 }

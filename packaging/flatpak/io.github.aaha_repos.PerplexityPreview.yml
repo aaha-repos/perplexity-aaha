@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: Apache-2.0
+id: io.github.aaha_repos.PerplexityPreview
+runtime: org.kde.Platform
+runtime-version: '6.12'
+sdk: org.kde.Sdk
+command: perplexity-aaha-qt-preview
+finish-args:
+  - --share=network
+  - --socket=wayland
+  - --device=dri
+  - --nofilesystem=xdg-config/kdeglobals
+  - --env=QT_QPA_PLATFORM=wayland
+modules:
+  - name: aaha-search
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DPREVIEW_SEARCH_ONLY=ON
+      - -DBUILD_TESTING=ON
+      - -DCMAKE_BUILD_TYPE=Release
+    run-tests: true
+    post-install:
+      - install -Dm644 flatpak.desktop /app/share/applications/io.github.aaha_repos.PerplexityPreview.desktop
+      - install -Dm644 flatpak.metainfo.xml /app/share/metainfo/io.github.aaha_repos.PerplexityPreview.metainfo.xml
+      - install -Dm644 -t /app/share/licenses/io.github.aaha_repos.PerplexityPreview LICENSE NOTICE NOTICE.flatpak CC-BY-4.0.txt GPL-3.0-only.txt LGPL-3.0-only.txt
+      - test ! -e /app/libexec/perplexity-aaha-qt-preview
+    sources:
+      - type: dir
+        # build.sh stages the Search sources inside the manifest tree.
+        path: qt
+      - type: file
+        path: io.github.aaha_repos.PerplexityPreview.desktop
+        dest-filename: flatpak.desktop
+      - type: file
+        path: io.github.aaha_repos.PerplexityPreview.metainfo.xml
+        dest-filename: flatpak.metainfo.xml
+      - type: file
+        path: NOTICE.flatpak
