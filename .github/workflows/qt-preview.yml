@@ -4,14 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       revision:
-        description: Reviewed 40-character commit on the selected ref
+        description: Reviewed 40-character commit on protected master
         required: true
         type: string
 permissions:
   contents: read
 jobs:
   packages:
-    if: github.sha == inputs.revision
     runs-on: ubuntu-latest
     timeout-minutes: 45
     container:
@@ -21,6 +20,14 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Require the selected protected master revision
+        env:
+          REVIEWED_SHA: ${{ inputs.revision }}
+          PROTECTED: ${{ github.ref_protected }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == refs/heads/master && "$PROTECTED" == true ]]
+          [[ "$REVIEWED_SHA" =~ ^[a-f0-9]{40}$ && "$GITHUB_SHA" == "$REVIEWED_SHA" ]]
       - name: Prepare Fedora 45 and record toolchain
         run: |
           set -euo pipefail
@@ -39,9 +46,10 @@ jobs:
           REVIEWED_SHA: ${{ inputs.revision }}
         run: |
           set -euo pipefail
-          [[ "$REVIEWED_SHA" =~ ^[a-f0-9]{40}$ ]]
-          test "$(git rev-parse HEAD)" = "$REVIEWED_SHA"
           useradd -m qt-check
           chown -R qt-check:qt-check "$GITHUB_WORKSPACE"
           runuser -u qt-check -- env -i PATH=/usr/bin:/bin HOME=/home/qt-check \
-            /usr/bin/bash packaging/check-fedora.sh
+            REVIEWED_SHA="$REVIEWED_SHA" /usr/bin/bash -euo pipefail -c '
+              test "$(git rev-parse HEAD)" = "$REVIEWED_SHA"
+              bash packaging/check-fedora.sh
+            '
