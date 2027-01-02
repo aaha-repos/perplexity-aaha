@@ -1,0 +1,12 @@
+AAHA Search Preview (Web), Flatpak edition
+
+The accompanying NOTICE includes details of the separate Fedora RPM.
+In this build the Computer workspace, Python helpers, Podman integration
+and vendor CLI are absent. No CLI is downloaded. The application links
+dynamically to Qt in the separately installed KDE Platform 6.12 runtime
+from Flathub. The runtime supplies Qt WebEngine and its Chromium components.
+Runtime build instructions and source references are available at
+https://invent.kde.org/packaging/flatpak-kde-runtime/-/tree/qt6.12
+
+Application metadata is offered under CC0-1.0.
+https://creativecommons.org/publicdomain/zero/1.0/

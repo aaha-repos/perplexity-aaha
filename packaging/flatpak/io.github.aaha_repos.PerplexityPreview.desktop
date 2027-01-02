@@ -1,0 +1,12 @@
+[Desktop Entry]
+# SPDX-License-Identifier: Apache-2.0
+Type=Application
+Name=AAHA Search Preview (Web)
+GenericName=Web search and chat
+Comment=Open Perplexity Search in an independent Qt window
+Exec=perplexity-aaha-qt-preview
+Icon=io.github.aaha_repos.PerplexityPreview
+StartupWMClass=io.github.aaha_repos.PerplexityPreview
+Terminal=false
+Categories=Network;Qt;
+Keywords=Perplexity;search;chat;research;

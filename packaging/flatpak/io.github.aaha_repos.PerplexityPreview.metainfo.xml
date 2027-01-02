@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: CC0-1.0 -->
+<component type="desktop-application">
+  <id>io.github.aaha_repos.PerplexityPreview</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>Apache-2.0 AND CC-BY-4.0</project_license>
+  <name>AAHA Search Preview (Web)</name>
+  <summary>Search the web and follow citations with Perplexity</summary>
+  <developer id="io.github.aaha_repos">
+    <name>Adam And His Agents</name>
+  </developer>
+  <description>
+    <p>
+      Open the hosted Perplexity site in a dedicated Qt window on Wayland.
+      Use keyboard shortcuts to navigate and confirm external links before
+      opening them in your browser. This independent preview keeps a separate
+      profile and sends requests and selected files to Perplexity.
+    </p>
+    <p>
+      This Flatpak provides web Search only. Website tasks use web billing.
+      Choose the Fedora RPM for the native Computer workspace and eligible
+      Engineering credits. Some web features require account access.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.aaha_repos.PerplexityPreview.desktop</launchable>
+  <url type="homepage">https://github.com/aaha-repos/perplexity-aaha</url>
+  <url type="bugtracker">https://github.com/aaha-repos/perplexity-aaha/issues</url>
+  <requires>
+    <internet>always</internet>
+  </requires>
+  <releases>
+    <release version="0.4.1" type="development" date="2026-12-29">
+      <description>
+        <p>First Wayland Flatpak preview for hosted Search.</p>
+      </description>
+    </release>
+  </releases>
+</component>

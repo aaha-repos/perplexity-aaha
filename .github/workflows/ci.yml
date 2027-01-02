@@ -1,23 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0
 name: CI
+# A maintainer reviews HEAD and the base before the draft is marked ready.
+# Fail closed when the authorized SHA is missing. No push or synchronize trigger.
 on:
-  push:
-    branches: [master]
   pull_request:
+    types: [ready_for_review]
+    branches: [master]
 permissions:
   contents: read
 jobs:
   validate-app:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
+    container:
+      image: registry.fedoraproject.org/fedora:45@sha256:fbd187fe2847cc3e73d11ef1eb942a658efba9d3a934197c6b92c58ea96fd0f4
+      options: --shm-size=512m
+    defaults:
+      run:
+        shell: bash
+    env:
+      EXPECTED: ${{ vars.AAHA_REVIEWED_HEAD }}
+      CANDIDATE: ${{ github.event.pull_request.head.sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      SOURCE_REPO: ${{ github.event.pull_request.head.repo.full_name }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Require the approved same-repository PR commit
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_REPO" == "$GITHUB_REPOSITORY" ]]
+          [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$EXPECTED" == "$CANDIDATE" ]]
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Prepare the Fedora 45 build environment
+        run: |
+          set -euo pipefail
+          dnf install -y --setopt=install_weak_deps=False \
+            git-core gzip xz tar unzip zip zstd coreutils findutils diffutils cpio shadow-utils util-linux \
+            make cmake gcc-c++ ninja-build rpm-build redhat-rpm-config python3 \
+            appstream desktop-file-utils qt6-qtbase-devel qt6-qtwebengine-devel \
+            nodejs24 nodejs24-npm nodejs24-npm-bin ImageMagick file which libarchive
+          cat /etc/fedora-release
+          rpm -q qt6-qtbase qt6-qtwebengine rpm-build nodejs24 nodejs24-npm
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          node-version: 22
-          cache: npm
-      - run: sudo apt-get update && sudo apt-get install -y imagemagick
-      - run: npm ci
-      - run: npm run check
-      - run: npm test
-      - run: bash -n build.sh install.sh uninstall.sh scripts/generate-icons.sh
-      - run: npm audit --audit-level=high
-      - run: ./build.sh
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Run the legacy and Qt package checks without publisher credentials
+        run: |
+          set -euo pipefail
+          useradd -m checkapp
+          chown -R checkapp:checkapp "$GITHUB_WORKSPACE"
+          runuser -u checkapp -- env -i PATH=/usr/bin:/bin HOME=/home/checkapp LANG=C.UTF-8 \
+            EXPECTED="$EXPECTED" BASE_SHA="$BASE_SHA" \
+            /usr/bin/bash -euo pipefail -c '
+              test "$(git rev-parse HEAD)" = "$EXPECTED"
+              git merge-base --is-ancestor "$BASE_SHA" HEAD
+              npm ci
+              npm run check
+              npm test
+              for f in build.sh install.sh uninstall.sh scripts/*.sh qt/packaging/*.sh packaging/*.sh packaging/flatpak/*.sh; do
+                bash -n "$f"
+              done
+              npm audit --audit-level=high
+              ./build.sh
+              packaging/check-fedora.sh
+            '
